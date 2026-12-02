@@ -182,10 +182,10 @@ jobs:
   sqlprove:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # histórico completo: a action faz git diff base...head
-      - uses: viniciusomarcos/sqlprove@v0.1.0
+      - uses: viniciusomarcos/sqlprove@v0.1.1
         # opcionais: scale (0.01), memory-limit (1GB), threads (2), python-version (3.12)
 ```
 

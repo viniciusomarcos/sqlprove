@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sqlprove"
-version = "0.1.0"
+version = "0.1.1"
 description = "SQL optimizer that proves gains by running original and candidate queries on local Parquet data."
 requires-python = ">=3.11"
 dependencies = [
