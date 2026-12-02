@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: uv sync --extra dev --python 3.11
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest -q
+      - name: Generate the dataset
+        run: uv run sqlprove datagen --scale 0.01 --out data
+      - name: Benchmark
+        run: >-
+          uv run sqlprove bench --queries queries --data data --out ci-reports
+          --memory-limit 1GB --threads 2
+      - name: Check the report files
+        run: |
+          for f in results.json report.md report.html savings.png; do
+            test -f "ci-reports/$f" || { echo "missing ci-reports/$f"; exit 1; }
+          done

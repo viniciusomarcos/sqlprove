@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>sqlprove: escala do dataset 0,1, rodada de 2026-12-01</title>
+<style>
+:root{--fg:#1b1f24;--bg:#fff;--muted:#4b5563;--line:#d0d7de;--card:#f3f6fa;
+--blue:#1f5fbf;--orange:#b45309;--ok:#116329;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:1rem;max-width:72rem;background:var(--bg);color:var(--fg);
+font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+h1{font-size:1.5rem;margin:.5rem 0 1rem}h2{font-size:1.2rem;margin:2rem 0 .5rem;
+border-bottom:1px solid var(--line);padding-bottom:.25rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.75rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:.75rem}
+.card .n{font-size:1.5rem;font-weight:700;overflow-wrap:anywhere}
+.card p{margin:.25rem 0 0;color:var(--muted);font-size:.9rem}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:12px system-ui,Arial,sans-serif;fill:var(--fg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;vertical-align:top}
+th{background:var(--card)}td.r{text-align:right;white-space:nowrap}
+pre{background:var(--card);border:1px solid var(--line);padding:.5rem;overflow-x:auto;
+white-space:pre-wrap;overflow-wrap:anywhere}
+summary{cursor:pointer;color:var(--blue)}
+.note{color:var(--muted)}
+</style>
+</head>
+<body>
+<h1>sqlprove: escala do dataset 0,1, rodada de 2026-12-01</h1>
+<div class="cards"><div class="card"><div class="n ">37/59 (62,7%)</div><p>Queries com uma candidata equivalente e melhor.</p></div><div class="card"><div class="n bad">não atingida</div><p>Meta de 70% das queries melhoradas.</p></div><div class="card"><div class="n ">36/59 (61,0%)</div><p>Melhoradas por bytes estimados lidos (critério estável).</p></div><div class="card"><div class="n ">29/59 (49,1%)</div><p>Melhoradas por tempo (oscila entre rodadas).</p></div><div class="card"><div class="n ">18/59 (30,5%)</div><p>Melhoradas sem usar a tabela compactada.</p></div><div class="card"><div class="n ">9,4%</div><p>Mediana geral da economia de bytes (sem melhoria conta 0).</p></div><div class="card"><div class="n ">34,5%</div><p>Mediana geral da economia de tempo (sem melhoria conta 0).</p></div></div>
+<h2>Melhoradas e a meta</h2>
+<svg class="chart" viewBox="0 0 640 130" role="img" aria-label="Melhoradas 37/59 (62,7%), meta 70%"><title>Melhoradas 37/59 (62,7%), meta 70%</title><rect x="20" y="40" width="600" height="28" fill="#e5e9ee"/><rect x="20" y="40" width="376.3" height="28" fill="#1f5fbf"/><line x1="440.0" x2="440.0" y1="30" y2="78" stroke="#b42318" stroke-width="3"/><text x="440.0" y="22.0" text-anchor="middle" fill="#b42318">meta 70%</text><text x="20.0" y="100.0" text-anchor="start" >0%</text><text x="620.0" y="100.0" text-anchor="end" >100%</text><text x="20.0" y="122.0" text-anchor="start" >Melhoradas: 37/59 (62,7%)</text></svg>
+<h2>Economia mediana por categoria</h2>
+<p class="note">Percentual sobre a original, truncado em 1 casa. Query sem melhoria conta 0.</p>
+<svg class="chart" viewBox="0 0 640 544" role="img" aria-label="Economia mediana de bytes e de tempo por categoria"><title>Economia mediana de bytes e de tempo por categoria</title><rect x="190" y="6" width="12" height="12" fill="#1f5fbf"/><text x="206.0" y="17.0" text-anchor="start" >bytes</text><rect x="270" y="6" width="12" height="12" fill="#b45309"/><text x="286.0" y="17.0" text-anchor="start" >tempo</text><text x="184.0" y="46.0" text-anchor="end" >cast_in_predicate</text><rect x="190" y="29" width="35.8" height="15" fill="#1f5fbf"/><text x="229.8" y="41.0" text-anchor="start" >9,4%</text><rect x="190" y="47" width="85.3" height="15" fill="#b45309"/><text x="279.3" y="59.0" text-anchor="start" >22,4%</text><text x="184.0" y="92.0" text-anchor="end" >correlated_subquery</text><rect x="190" y="75" width="0.0" height="15" fill="#1f5fbf"/><text x="194.0" y="87.0" text-anchor="start" >0,0%</text><rect x="190" y="93" width="0.0" height="15" fill="#b45309"/><text x="194.0" y="105.0" text-anchor="start" >0,0%</text><text x="184.0" y="138.0" text-anchor="end" >count_distinct_heavy</text><rect x="190" y="121" width="0.0" height="15" fill="#1f5fbf"/><text x="194.0" y="133.0" text-anchor="start" >0,0%</text><rect x="190" y="139" width="85.9" height="15" fill="#b45309"/><text x="279.9" y="151.0" text-anchor="start" >22,6%</text><text x="184.0" y="184.0" text-anchor="end" >function_on_partition_col</text><rect x="190" y="167" width="320.7" height="15" fill="#1f5fbf"/><text x="514.7" y="179.0" text-anchor="start" >84,4%</text><rect x="190" y="185" width="222.9" height="15" fill="#b45309"/><text x="416.9" y="197.0" text-anchor="start" >58,6%</text><text x="184.0" y="230.0" text-anchor="end" >join_order</text><rect x="190" y="213" width="0.0" height="15" fill="#1f5fbf"/><text x="194.0" y="225.0" text-anchor="start" >0,0%</text><rect x="190" y="231" width="0.0" height="15" fill="#b45309"/><text x="194.0" y="243.0" text-anchor="start" >0,0%</text><text x="184.0" y="276.0" text-anchor="end" >late_filter</text><rect x="190" y="259" width="35.6" height="15" fill="#1f5fbf"/><text x="229.6" y="271.0" text-anchor="start" >9,3%</text><rect x="190" y="277" width="185.1" height="15" fill="#b45309"/><text x="379.1" y="289.0" text-anchor="start" >48,7%</text><text x="184.0" y="322.0" text-anchor="end" >no_partition_filter</text><rect x="190" y="305" width="366.6" height="15" fill="#1f5fbf"/><text x="560.6" y="317.0" text-anchor="start" >96,4%</text><rect x="190" y="323" width="131.3" height="15" fill="#b45309"/><text x="325.3" y="335.0" text-anchor="start" >34,5%</text><text x="184.0" y="368.0" text-anchor="end" >redundant_distinct</text><rect x="190" y="351" width="0.0" height="15" fill="#1f5fbf"/><text x="194.0" y="363.0" text-anchor="start" >0,0%</text><rect x="190" y="369" width="0.0" height="15" fill="#b45309"/><text x="194.0" y="381.0" text-anchor="start" >0,0%</text><text x="184.0" y="414.0" text-anchor="end" >repeated_scan</text><rect x="190" y="397" width="285.0" height="15" fill="#1f5fbf"/><text x="479.0" y="409.0" text-anchor="start" >75,0%</text><rect x="190" y="415" width="252.4" height="15" fill="#b45309"/><text x="446.4" y="427.0" text-anchor="start" >66,4%</text><text x="184.0" y="460.0" text-anchor="end" >select_star</text><rect x="190" y="443" width="0.0" height="15" fill="#1f5fbf"/><text x="194.0" y="455.0" text-anchor="start" >0,0%</text><rect x="190" y="461" width="0.0" height="15" fill="#b45309"/><text x="194.0" y="473.0" text-anchor="start" >0,0%</text><text x="184.0" y="506.0" text-anchor="end" >small_files</text><rect x="190" y="489" width="35.8" height="15" fill="#1f5fbf"/><text x="229.8" y="501.0" text-anchor="start" >9,4%</text><rect x="190" y="507" width="245.6" height="15" fill="#b45309"/><text x="439.6" y="519.0" text-anchor="start" >64,6%</text><line x1="190" x2="190" y1="28" y2="538" stroke="#8c959f"/></svg>
+<h2>Ganho de bytes por query</h2>
+<svg class="chart" viewBox="0 0 640 1190" role="img" aria-label="Ganho de bytes de cada query"><title>Ganho de bytes de cada query</title><text x="210.0" y="19.0" text-anchor="end" >late_filter_06</text><rect x="216" y="7" width="352.2" height="15" fill="#1f5fbf"/><text x="572.2" y="19.0" text-anchor="start" >99,4%</text><text x="210.0" y="39.0" text-anchor="end" >late_filter_07</text><rect x="216" y="27" width="350.7" height="15" fill="#1f5fbf"/><text x="570.7" y="39.0" text-anchor="start" >99,0%</text><text x="210.0" y="59.0" text-anchor="end" >no_partition_filter_04</text><rect x="216" y="47" width="349.6" height="15" fill="#1f5fbf"/><text x="569.6" y="59.0" text-anchor="start" >98,7%</text><text x="210.0" y="79.0" text-anchor="end" >cast_in_predicate_06</text><rect x="216" y="67" width="349.5" height="15" fill="#1f5fbf"/><text x="569.5" y="79.0" text-anchor="start" >98,7%</text><text x="210.0" y="99.0" text-anchor="end" >no_partition_filter_05</text><rect x="216" y="87" width="348.6" height="15" fill="#1f5fbf"/><text x="568.6" y="99.0" text-anchor="start" >98,4%</text><text x="210.0" y="119.0" text-anchor="end" >no_partition_filter_01</text><rect x="216" y="107" width="341.5" height="15" fill="#1f5fbf"/><text x="561.5" y="119.0" text-anchor="start" >96,4%</text><text x="210.0" y="139.0" text-anchor="end" >no_partition_filter_02</text><rect x="216" y="127" width="340.3" height="15" fill="#1f5fbf"/><text x="560.3" y="139.0" text-anchor="start" >96,1%</text><text x="210.0" y="159.0" text-anchor="end" >cast_in_predicate_07</text><rect x="216" y="147" width="336.2" height="15" fill="#1f5fbf"/><text x="556.2" y="159.0" text-anchor="start" >94,9%</text><text x="210.0" y="179.0" text-anchor="end" >repeated_scan_04</text><rect x="216" y="167" width="334.1" height="15" fill="#1f5fbf"/><text x="554.1" y="179.0" text-anchor="start" >94,3%</text><text x="210.0" y="199.0" text-anchor="end" >function_on_partition_col_04</text><rect x="216" y="187" width="327.1" height="15" fill="#1f5fbf"/><text x="547.1" y="199.0" text-anchor="start" >92,4%</text><text x="210.0" y="219.0" text-anchor="end" >function_on_partition_col_02</text><rect x="216" y="207" width="302.4" height="15" fill="#1f5fbf"/><text x="522.4" y="219.0" text-anchor="start" >85,4%</text><text x="210.0" y="239.0" text-anchor="end" >no_partition_filter_03</text><rect x="216" y="227" width="300.3" height="15" fill="#1f5fbf"/><text x="520.3" y="239.0" text-anchor="start" >84,8%</text><text x="210.0" y="259.0" text-anchor="end" >function_on_partition_col_01</text><rect x="216" y="247" width="298.8" height="15" fill="#1f5fbf"/><text x="518.8" y="259.0" text-anchor="start" >84,4%</text><text x="210.0" y="279.0" text-anchor="end" >repeated_scan_01</text><rect x="216" y="267" width="273.9" height="15" fill="#1f5fbf"/><text x="493.9" y="279.0" text-anchor="start" >77,3%</text><text x="210.0" y="299.0" text-anchor="end" >repeated_scan_03</text><rect x="216" y="287" width="265.5" height="15" fill="#1f5fbf"/><text x="485.5" y="299.0" text-anchor="start" >75,0%</text><text x="210.0" y="319.0" text-anchor="end" >repeated_scan_02</text><rect x="216" y="307" width="236.0" height="15" fill="#1f5fbf"/><text x="456.0" y="319.0" text-anchor="start" >66,6%</text><text x="210.0" y="339.0" text-anchor="end" >join_order_04</text><rect x="216" y="327" width="58.1" height="15" fill="#1f5fbf"/><text x="278.1" y="339.0" text-anchor="start" >16,4%</text><text x="210.0" y="359.0" text-anchor="end" >correlated_subquery_02</text><rect x="216" y="347" width="33.9" height="15" fill="#1f5fbf"/><text x="253.9" y="359.0" text-anchor="start" >9,5%</text><text x="210.0" y="379.0" text-anchor="end" >select_star_04</text><rect x="216" y="367" width="33.9" height="15" fill="#1f5fbf"/><text x="253.9" y="379.0" text-anchor="start" >9,5%</text><text x="210.0" y="399.0" text-anchor="end" >small_files_05</text><rect x="216" y="387" width="33.8" height="15" fill="#1f5fbf"/><text x="253.8" y="399.0" text-anchor="start" >9,5%</text><text x="210.0" y="419.0" text-anchor="end" >small_files_04</text><rect x="216" y="407" width="33.5" height="15" fill="#1f5fbf"/><text x="253.5" y="419.0" text-anchor="start" >9,4%</text><text x="210.0" y="439.0" text-anchor="end" >cast_in_predicate_01</text><rect x="216" y="427" width="33.4" height="15" fill="#1f5fbf"/><text x="253.4" y="439.0" text-anchor="start" >9,4%</text><text x="210.0" y="459.0" text-anchor="end" >late_filter_03</text><rect x="216" y="447" width="33.4" height="15" fill="#1f5fbf"/><text x="253.4" y="459.0" text-anchor="start" >9,4%</text><text x="210.0" y="479.0" text-anchor="end" >redundant_distinct_03</text><rect x="216" y="467" width="33.4" height="15" fill="#1f5fbf"/><text x="253.4" y="479.0" text-anchor="start" >9,4%</text><text x="210.0" y="499.0" text-anchor="end" >small_files_03</text><rect x="216" y="487" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="499.0" text-anchor="start" >9,4%</text><text x="210.0" y="519.0" text-anchor="end" >cast_in_predicate_02</text><rect x="216" y="507" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="519.0" text-anchor="start" >9,4%</text><text x="210.0" y="539.0" text-anchor="end" >count_distinct_heavy_01</text><rect x="216" y="527" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="539.0" text-anchor="start" >9,4%</text><text x="210.0" y="559.0" text-anchor="end" >count_distinct_heavy_02</text><rect x="216" y="547" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="559.0" text-anchor="start" >9,4%</text><text x="210.0" y="579.0" text-anchor="end" >repeated_scan_05</text><rect x="216" y="567" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="579.0" text-anchor="start" >9,4%</text><text x="210.0" y="599.0" text-anchor="end" >select_star_01</text><rect x="216" y="587" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="599.0" text-anchor="start" >9,4%</text><text x="210.0" y="619.0" text-anchor="end" >small_files_01</text><rect x="216" y="607" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="619.0" text-anchor="start" >9,4%</text><text x="210.0" y="639.0" text-anchor="end" >small_files_02</text><rect x="216" y="627" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="639.0" text-anchor="start" >9,4%</text><text x="210.0" y="659.0" text-anchor="end" >function_on_partition_col_03</text><rect x="216" y="647" width="33.3" height="15" fill="#1f5fbf"/><text x="253.3" y="659.0" text-anchor="start" >9,4%</text><text x="210.0" y="679.0" text-anchor="end" >late_filter_01</text><rect x="216" y="667" width="33.1" height="15" fill="#1f5fbf"/><text x="253.1" y="679.0" text-anchor="start" >9,3%</text><text x="210.0" y="699.0" text-anchor="end" >late_filter_02</text><rect x="216" y="687" width="32.5" height="15" fill="#1f5fbf"/><text x="252.5" y="699.0" text-anchor="start" >9,1%</text><text x="210.0" y="719.0" text-anchor="end" >join_order_02</text><rect x="216" y="707" width="24.6" height="15" fill="#1f5fbf"/><text x="244.6" y="719.0" text-anchor="start" >6,9%</text><text x="210.0" y="739.0" text-anchor="end" >cast_in_predicate_03</text><rect x="216" y="727" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="739.0" text-anchor="start" >0,0%</text><text x="210.0" y="759.0" text-anchor="end" >cast_in_predicate_04</text><rect x="216" y="747" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="759.0" text-anchor="start" >0,0%</text><text x="210.0" y="779.0" text-anchor="end" >cast_in_predicate_05</text><rect x="216" y="767" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="779.0" text-anchor="start" >0,0%</text><text x="210.0" y="799.0" text-anchor="end" >correlated_subquery_01</text><rect x="216" y="787" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="799.0" text-anchor="start" >0,0%</text><text x="210.0" y="819.0" text-anchor="end" >correlated_subquery_03</text><rect x="216" y="807" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="819.0" text-anchor="start" >0,0%</text><text x="210.0" y="839.0" text-anchor="end" >correlated_subquery_04</text><rect x="216" y="827" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="839.0" text-anchor="start" >0,0%</text><text x="210.0" y="859.0" text-anchor="end" >correlated_subquery_05</text><rect x="216" y="847" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="859.0" text-anchor="start" >0,0%</text><text x="210.0" y="879.0" text-anchor="end" >count_distinct_heavy_03</text><rect x="216" y="867" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="879.0" text-anchor="start" >0,0%</text><text x="210.0" y="899.0" text-anchor="end" >count_distinct_heavy_04</text><rect x="216" y="887" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="899.0" text-anchor="start" >0,0%</text><text x="210.0" y="919.0" text-anchor="end" >count_distinct_heavy_05</text><rect x="216" y="907" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="919.0" text-anchor="start" >0,0%</text><text x="210.0" y="939.0" text-anchor="end" >function_on_partition_col_05</text><rect x="216" y="927" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="939.0" text-anchor="start" >0,0%</text><text x="210.0" y="959.0" text-anchor="end" >join_order_01</text><rect x="216" y="947" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="959.0" text-anchor="start" >0,0%</text><text x="210.0" y="979.0" text-anchor="end" >join_order_03</text><rect x="216" y="967" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="979.0" text-anchor="start" >0,0%</text><text x="210.0" y="999.0" text-anchor="end" >join_order_05</text><rect x="216" y="987" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="999.0" text-anchor="start" >0,0%</text><text x="210.0" y="1019.0" text-anchor="end" >late_filter_04</text><rect x="216" y="1007" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1019.0" text-anchor="start" >0,0%</text><text x="210.0" y="1039.0" text-anchor="end" >late_filter_05</text><rect x="216" y="1027" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1039.0" text-anchor="start" >0,0%</text><text x="210.0" y="1059.0" text-anchor="end" >redundant_distinct_01</text><rect x="216" y="1047" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1059.0" text-anchor="start" >0,0%</text><text x="210.0" y="1079.0" text-anchor="end" >redundant_distinct_02</text><rect x="216" y="1067" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1079.0" text-anchor="start" >0,0%</text><text x="210.0" y="1099.0" text-anchor="end" >redundant_distinct_04</text><rect x="216" y="1087" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1099.0" text-anchor="start" >0,0%</text><text x="210.0" y="1119.0" text-anchor="end" >redundant_distinct_05</text><rect x="216" y="1107" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1119.0" text-anchor="start" >0,0%</text><text x="210.0" y="1139.0" text-anchor="end" >select_star_02</text><rect x="216" y="1127" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1139.0" text-anchor="start" >0,0%</text><text x="210.0" y="1159.0" text-anchor="end" >select_star_03</text><rect x="216" y="1147" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1159.0" text-anchor="start" >0,0%</text><text x="210.0" y="1179.0" text-anchor="end" >select_star_05</text><rect x="216" y="1167" width="0.0" height="15" fill="#1f5fbf"/><text x="220.0" y="1179.0" text-anchor="start" >0,0%</text></svg>
+<h2>Por query</h2>
+<div class="scroll"><table><tr><th>Query</th><th>Categoria</th><th>Estratégia</th><th>Bytes original</th><th>Bytes recomendada</th><th>% bytes</th><th>Tempo original</th><th>Tempo recomendada</th><th>% tempo</th><th>Compactada</th><th>SQL sugerido</th></tr><tr><td>select_star_01</td><td>select_star</td><td>explicit_projection</td><td class="r">13.352.050</td><td class="r">12.095.396</td><td class="r">9,4%</td><td class="r">0,264 s</td><td class="r">0,072 s</td><td class="r">72,5%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>WITH e AS (
+  SELECT
+    event_type
+  FROM events_compact AS events
+)
+SELECT
+  event_type,
+  COUNT(*) AS n
+FROM e
+GROUP BY
+  event_type
+ORDER BY
+  event_type</pre></details></td></tr><tr><td>select_star_02</td><td>select_star</td><td>nenhuma</td><td class="r">14.221.335</td><td class="r">-</td><td class="r">-</td><td class="r">0,041 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>select_star_03</td><td>select_star</td><td>nenhuma</td><td class="r">4.434.174</td><td class="r">-</td><td class="r">-</td><td class="r">0,018 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>select_star_04</td><td>select_star</td><td>explicit_projection</td><td class="r">74.214</td><td class="r">67.104</td><td class="r">9,5%</td><td class="r">0,091 s</td><td class="r">0,042 s</td><td class="r">53,8%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  user_id,
+  COUNT(*) AS n
+FROM (
+  SELECT
+    user_id
+  FROM events_compact AS events
+  WHERE
+    dt = CAST(&#x27;2024-03-15&#x27; AS DATE)
+) AS d
+GROUP BY
+  user_id
+ORDER BY
+  n DESC,
+  user_id
+LIMIT 20</pre></details></td></tr><tr><td>select_star_05</td><td>select_star</td><td>nenhuma</td><td class="r">14.651.515</td><td class="r">-</td><td class="r">-</td><td class="r">0,058 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>no_partition_filter_01</td><td>no_partition_filter</td><td>derive_partition_filter</td><td class="r">13.352.050</td><td class="r">469.748</td><td class="r">96,4%</td><td class="r">0,258 s</td><td class="r">0,051 s</td><td class="r">80,3%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  event_type,
+  COUNT(*) AS n,
+  SUM(amount) AS total
+FROM events_compact AS events
+WHERE
+  event_ts &gt;= CAST(&#x27;2024-03-04 00:00:00&#x27; AS TIMESTAMP)
+  AND event_ts &lt; CAST(&#x27;2024-03-11 00:00:00&#x27; AS TIMESTAMP)
+  AND dt &gt;= CAST(&#x27;2024-03-04&#x27; AS DATE)
+  AND dt &lt;= CAST(&#x27;2024-03-10&#x27; AS DATE)
+GROUP BY
+  event_type
+ORDER BY
+  event_type</pre></details></td></tr><tr><td>no_partition_filter_02</td><td>no_partition_filter</td><td>derive_partition_filter</td><td class="r">14.221.335</td><td class="r">549.582</td><td class="r">96,1%</td><td class="r">0,039 s</td><td class="r">0,027 s</td><td class="r">30,5%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  l_returnflag,
+  l_linestatus,
+  SUM(l_quantity) AS qty,
+  SUM(l_extendedprice) AS price,
+  COUNT(*) AS n
+FROM lineitem
+WHERE
+  l_shipdate &gt;= CAST(&#x27;1995-03-01&#x27; AS DATE)
+  AND l_shipdate &lt; CAST(&#x27;1995-06-01&#x27; AS DATE)
+  AND l_ship_year &gt;= 1995
+  AND l_ship_year &lt;= 1995
+  AND l_ship_month &gt;= 3
+  AND l_ship_month &lt;= 5
+GROUP BY
+  l_returnflag,
+  l_linestatus
+ORDER BY
+  l_returnflag,
+  l_linestatus</pre></details></td></tr><tr><td>no_partition_filter_03</td><td>no_partition_filter</td><td>derive_partition_filter</td><td class="r">3.612.041</td><td class="r">547.639</td><td class="r">84,8%</td><td class="r">0,007 s</td><td class="r">0,006 s</td><td class="r">19,2%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  o_orderpriority,
+  COUNT(*) AS n
+FROM orders
+WHERE
+  o_orderdate &gt;= CAST(&#x27;1996-01-01&#x27; AS DATE)
+  AND o_orderdate &lt; CAST(&#x27;1997-01-01&#x27; AS DATE)
+  AND o_order_year = 1996
+GROUP BY
+  o_orderpriority
+ORDER BY
+  o_orderpriority</pre></details></td></tr><tr><td>no_partition_filter_04</td><td>no_partition_filter</td><td>derive_partition_filter</td><td class="r">14.221.335</td><td class="r">177.562</td><td class="r">98,7%</td><td class="r">0,037 s</td><td class="r">0,024 s</td><td class="r">34,5%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  l_shipmode,
+  COUNT(*) AS n
+FROM lineitem
+WHERE
+  l_shipdate = CAST(&#x27;1996-07-15&#x27; AS DATE)
+  AND l_ship_year &gt;= 1996
+  AND l_ship_year &lt;= 1996
+  AND l_ship_month &gt;= 7
+  AND l_ship_month &lt;= 7
+GROUP BY
+  l_shipmode
+ORDER BY
+  l_shipmode</pre></details></td></tr><tr><td>no_partition_filter_05</td><td>no_partition_filter</td><td>derive_partition_filter</td><td class="r">13.352.050</td><td class="r">202.020</td><td class="r">98,4%</td><td class="r">0,274 s</td><td class="r">0,045 s</td><td class="r">83,6%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  user_id,
+  SUM(amount) AS total
+FROM events_compact AS events
+WHERE
+  event_ts BETWEEN CAST(&#x27;2024-05-01 00:00:00&#x27; AS TIMESTAMP) AND CAST(&#x27;2024-05-03 23:59:59&#x27; AS TIMESTAMP)
+  AND event_type = &#x27;buy&#x27;
+  AND dt &gt;= CAST(&#x27;2024-05-01&#x27; AS DATE)
+  AND dt &lt;= CAST(&#x27;2024-05-03&#x27; AS DATE)
+GROUP BY
+  user_id
+ORDER BY
+  total DESC,
+  user_id
+LIMIT 25</pre></details></td></tr><tr><td>function_on_partition_col_01</td><td>function_on_partition_col</td><td>partition_range</td><td class="r">13.352.050</td><td class="r">2.081.933</td><td class="r">84,4%</td><td class="r">0,270 s</td><td class="r">0,049 s</td><td class="r">81,8%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  dt,
+  COUNT(*) AS n,
+  SUM(amount) AS total
+FROM events_compact AS events
+WHERE
+  dt &gt;= CAST(&#x27;2024-03-01&#x27; AS DATE) AND dt &lt; CAST(&#x27;2024-04-01&#x27; AS DATE)
+GROUP BY
+  dt
+ORDER BY
+  dt</pre></details></td></tr><tr><td>function_on_partition_col_02</td><td>function_on_partition_col</td><td>partition_range</td><td class="r">13.352.050</td><td class="r">1.947.755</td><td class="r">85,4%</td><td class="r">0,269 s</td><td class="r">0,050 s</td><td class="r">81,4%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  event_type,
+  COUNT(*) AS n,
+  AVG(amount) AS avg_amount
+FROM events_compact AS events
+WHERE
+  dt &gt;= CAST(&#x27;2024-02-01&#x27; AS DATE) AND dt &lt; CAST(&#x27;2024-03-01&#x27; AS DATE)
+GROUP BY
+  event_type
+ORDER BY
+  event_type</pre></details></td></tr><tr><td>function_on_partition_col_03</td><td>function_on_partition_col</td><td>partition_range</td><td class="r">2.224.862</td><td class="r">2.015.651</td><td class="r">9,4%</td><td class="r">0,129 s</td><td class="r">0,053 s</td><td class="r">58,6%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  user_id,
+  COUNT(*) AS n
+FROM events_compact AS events
+WHERE
+  dt &gt;= CAST(&#x27;2024-04-01&#x27; AS DATE) AND dt &lt; CAST(&#x27;2024-05-01&#x27; AS DATE)
+GROUP BY
+  user_id
+ORDER BY
+  n DESC,
+  user_id
+LIMIT 20</pre></details></td></tr><tr><td>function_on_partition_col_04</td><td>function_on_partition_col</td><td>partition_range</td><td class="r">14.221.335</td><td class="r">1.080.759</td><td class="r">92,4%</td><td class="r">0,044 s</td><td class="r">0,031 s</td><td class="r">29,6%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  l_ship_year * 100 + l_ship_month AS ym,
+  COUNT(*) AS n,
+  SUM(l_extendedprice) AS price
+FROM lineitem
+WHERE
+  l_ship_year &gt;= 1994
+  AND (
+    l_ship_year &gt; 1994 OR l_ship_year = 1994 AND l_ship_month &gt;= 1
+  )
+  AND l_ship_year &lt;= 1994
+  AND (
+    l_ship_year &lt; 1994 OR l_ship_year = 1994 AND l_ship_month &lt;= 6
+  )
+GROUP BY
+  ym
+ORDER BY
+  ym</pre></details></td></tr><tr><td>function_on_partition_col_05</td><td>function_on_partition_col</td><td>nenhuma</td><td class="r">3.612.041</td><td class="r">-</td><td class="r">-</td><td class="r">0,009 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>late_filter_01</td><td>late_filter</td><td>use_compacted_table</td><td class="r">519.243</td><td class="r">470.655</td><td class="r">9,3%</td><td class="r">0,100 s</td><td class="r">0,045 s</td><td class="r">55,2%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  *
+FROM (
+  SELECT
+    dt,
+    event_type,
+    COUNT(*) AS n,
+    SUM(amount) AS total
+  FROM events_compact AS events
+  GROUP BY
+    dt,
+    event_type
+) AS daily
+WHERE
+  dt &gt;= CAST(&#x27;2024-05-01&#x27; AS DATE) AND dt &lt; CAST(&#x27;2024-05-08&#x27; AS DATE)
+ORDER BY
+  dt,
+  event_type</pre></details></td></tr><tr><td>late_filter_02</td><td>late_filter</td><td>filter_pushdown</td><td class="r">74.188</td><td class="r">67.370</td><td class="r">9,1%</td><td class="r">0,093 s</td><td class="r">0,047 s</td><td class="r">48,7%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  *
+FROM (
+  SELECT
+    dt,
+    event_id,
+    event_type,
+    amount,
+    SUM(amount) OVER (PARTITION BY dt ORDER BY event_id) AS running_amount
+  FROM events_compact AS events
+  WHERE
+    dt = CAST(&#x27;2024-02-14&#x27; AS DATE)
+) AS w
+WHERE
+  event_type = &#x27;buy&#x27;
+ORDER BY
+  event_id</pre></details></td></tr><tr><td>late_filter_03</td><td>late_filter</td><td>filter_pushdown</td><td class="r">74.097</td><td class="r">67.105</td><td class="r">9,4%</td><td class="r">0,091 s</td><td class="r">0,043 s</td><td class="r">52,3%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  *
+FROM (
+  SELECT
+    dt,
+    user_id,
+    COUNT(*) AS n,
+    RANK() OVER (PARTITION BY dt ORDER BY COUNT(*) DESC) AS rk
+  FROM events_compact AS events
+  WHERE
+    dt = CAST(&#x27;2024-03-01&#x27; AS DATE)
+  GROUP BY
+    dt,
+    user_id
+) AS ranked
+WHERE
+  rk &lt;= 10
+ORDER BY
+  rk,
+  user_id</pre></details></td></tr><tr><td>late_filter_04</td><td>late_filter</td><td>nenhuma</td><td class="r">14.772.085</td><td class="r">-</td><td class="r">-</td><td class="r">0,061 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>late_filter_05</td><td>late_filter</td><td>nenhuma</td><td class="r">14.221.335</td><td class="r">-</td><td class="r">-</td><td class="r">0,050 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>join_order_01</td><td>join_order</td><td>nenhuma</td><td class="r">18.655.509</td><td class="r">-</td><td class="r">-</td><td class="r">0,096 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>join_order_02</td><td>join_order</td><td>use_compacted_table</td><td class="r">3.121.079</td><td class="r">2.904.066</td><td class="r">6,9%</td><td class="r">0,133 s</td><td class="r">0,056 s</td><td class="r">57,4%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  c.c_mktsegment,
+  COUNT(*) AS n,
+  SUM(e.amount) AS total
+FROM events_compact AS e
+JOIN customer AS c
+  ON e.user_id = c.c_custkey
+WHERE
+  e.dt &gt;= CAST(&#x27;2024-03-01&#x27; AS DATE) AND e.dt &lt; CAST(&#x27;2024-04-01&#x27; AS DATE)
+GROUP BY
+  c.c_mktsegment
+ORDER BY
+  c.c_mktsegment</pre></details></td></tr><tr><td>join_order_03</td><td>join_order</td><td>nenhuma</td><td class="r">14.708.580</td><td class="r">-</td><td class="r">-</td><td class="r">0,056 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>join_order_04</td><td>join_order</td><td>derive_partition_filter</td><td class="r">18.655.509</td><td class="r">15.594.218</td><td class="r">16,4%</td><td class="r">0,057 s</td><td class="r">0,058 s</td><td class="r">-2,2%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  c.c_nationkey,
+  SUM(l.l_extendedprice * (
+    1 - l.l_discount
+  )) AS revenue
+FROM customer AS c
+JOIN orders AS o
+  ON c.c_custkey = o.o_custkey
+JOIN lineitem AS l
+  ON o.o_orderkey = l.l_orderkey
+WHERE
+  o.o_orderdate &gt;= CAST(&#x27;1995-01-01&#x27; AS DATE)
+  AND o.o_orderdate &lt; CAST(&#x27;1995-04-01&#x27; AS DATE)
+  AND o.o_order_year = 1995
+GROUP BY
+  c.c_nationkey
+ORDER BY
+  c.c_nationkey</pre></details></td></tr><tr><td>join_order_05</td><td>join_order</td><td>nenhuma</td><td class="r">17.503.305</td><td class="r">-</td><td class="r">-</td><td class="r">0,095 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>redundant_distinct_01</td><td>redundant_distinct</td><td>nenhuma</td><td class="r">3.612.041</td><td class="r">-</td><td class="r">-</td><td class="r">0,008 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>redundant_distinct_02</td><td>redundant_distinct</td><td>nenhuma</td><td class="r">547.639</td><td class="r">-</td><td class="r">-</td><td class="r">0,007 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>redundant_distinct_03</td><td>redundant_distinct</td><td>remove_redundant_order_by</td><td class="r">74.097</td><td class="r">67.105</td><td class="r">9,4%</td><td class="r">0,094 s</td><td class="r">0,042 s</td><td class="r">54,7%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>WITH x AS (
+  SELECT
+    user_id,
+    COUNT(*) AS n
+  FROM events_compact AS events
+  WHERE
+    dt = CAST(&#x27;2024-03-01&#x27; AS DATE)
+  GROUP BY
+    user_id
+)
+SELECT
+  COUNT(*) AS users,
+  SUM(n) AS total_events
+FROM x</pre></details></td></tr><tr><td>redundant_distinct_04</td><td>redundant_distinct</td><td>nenhuma</td><td class="r">14.221.335</td><td class="r">-</td><td class="r">-</td><td class="r">0,039 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>redundant_distinct_05</td><td>redundant_distinct</td><td>nenhuma</td><td class="r">430.180</td><td class="r">-</td><td class="r">-</td><td class="r">0,005 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>correlated_subquery_01</td><td>correlated_subquery</td><td>nenhuma</td><td class="r">4.159.680</td><td class="r">-</td><td class="r">-</td><td class="r">0,019 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>correlated_subquery_02</td><td>correlated_subquery</td><td>decorrelate_subquery</td><td class="r">148.428</td><td class="r">134.208</td><td class="r">9,5%</td><td class="r">0,179 s</td><td class="r">0,083 s</td><td class="r">53,4%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  COUNT(*) AS n
+FROM events_compact AS e
+LEFT JOIN (
+  SELECT
+    e2.user_id AS _k0,
+    AVG(e2.amount) AS _v
+  FROM events_compact AS e2
+  WHERE
+    e2.dt = CAST(&#x27;2024-03-15&#x27; AS DATE)
+  GROUP BY
+    e2.user_id
+) AS _sq1
+  ON _sq1._k0 = e.user_id
+WHERE
+  e.dt = CAST(&#x27;2024-03-15&#x27; AS DATE) AND e.amount &gt; _sq1._v</pre></details></td></tr><tr><td>correlated_subquery_03</td><td>correlated_subquery</td><td>nenhuma</td><td class="r">4.434.174</td><td class="r">-</td><td class="r">-</td><td class="r">0,012 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>correlated_subquery_04</td><td>correlated_subquery</td><td>nenhuma</td><td class="r">28.872.850</td><td class="r">-</td><td class="r">-</td><td class="r">0,102 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>correlated_subquery_05</td><td>correlated_subquery</td><td>nenhuma</td><td class="r">4.434.174</td><td class="r">-</td><td class="r">-</td><td class="r">0,013 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>repeated_scan_01</td><td>repeated_scan</td><td>consolidate_scans</td><td class="r">9.195.784</td><td class="r">2.081.933</td><td class="r">77,3%</td><td class="r">0,494 s</td><td class="r">0,054 s</td><td class="r">89,1%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  COUNT(*) FILTER(WHERE
+    event_type = &#x27;view&#x27;) AS views,
+  COUNT(*) FILTER(WHERE
+    event_type = &#x27;click&#x27;) AS clicks,
+  COUNT(*) FILTER(WHERE
+    event_type = &#x27;buy&#x27;) AS buys,
+  SUM(amount) FILTER(WHERE
+    event_type = &#x27;buy&#x27;) AS buy_amount
+FROM events_compact AS events
+WHERE
+  dt BETWEEN CAST(&#x27;2024-03-01&#x27; AS DATE) AND CAST(&#x27;2024-03-31&#x27; AS DATE)
+  AND (
+    (
+      event_type = &#x27;view&#x27;
+    )
+    OR (
+      event_type = &#x27;click&#x27;
+    )
+    OR (
+      event_type = &#x27;buy&#x27;
+    )
+    OR (
+      event_type = &#x27;buy&#x27;
+    )
+  )</pre></details></td></tr><tr><td>repeated_scan_02</td><td>repeated_scan</td><td>consolidate_scans</td><td class="r">42.664.005</td><td class="r">14.221.335</td><td class="r">66,6%</td><td class="r">0,134 s</td><td class="r">0,062 s</td><td class="r">53,8%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  *
+FROM (
+  SELECT
+    _u.*
+  FROM (
+    SELECT
+      SUM(l_extendedprice) FILTER(WHERE
+        l_shipmode = &#x27;AIR&#x27;) AS _a0_1,
+      COUNT(*) FILTER(WHERE
+        l_shipmode = &#x27;AIR&#x27;) AS _a0_2,
+      SUM(l_extendedprice) FILTER(WHERE
+        l_shipmode = &#x27;RAIL&#x27;) AS _a1_1,
+      COUNT(*) FILTER(WHERE
+        l_shipmode = &#x27;RAIL&#x27;) AS _a1_2,
+      SUM(l_extendedprice) FILTER(WHERE
+        l_shipmode = &#x27;SHIP&#x27;) AS _a2_1,
+      COUNT(*) FILTER(WHERE
+        l_shipmode = &#x27;SHIP&#x27;) AS _a2_2
+    FROM lineitem
+    WHERE
+      (
+        (
+          l_shipmode = &#x27;AIR&#x27;
+        ) OR (
+          l_shipmode = &#x27;RAIL&#x27;
+        ) OR (
+          l_shipmode = &#x27;SHIP&#x27;
+        )
+      )
+  ) AS _agg
+  CROSS JOIN LATERAL (
+    VALUES
+      (&#x27;AIR&#x27;, _agg._a0_1, _agg._a0_2),
+      (&#x27;RAIL&#x27;, _agg._a1_1, _agg._a1_2),
+      (&#x27;SHIP&#x27;, _agg._a2_1, _agg._a2_2)
+  ) AS _u(mode, price, n)
+) AS u
+ORDER BY
+  mode</pre></details></td></tr><tr><td>repeated_scan_03</td><td>repeated_scan</td><td>consolidate_scans</td><td class="r">14.448.164</td><td class="r">3.612.041</td><td class="r">75,0%</td><td class="r">0,020 s</td><td class="r">0,007 s</td><td class="r">66,4%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  COUNT(*) FILTER(WHERE
+    o_orderstatus = &#x27;F&#x27;) AS finished,
+  COUNT(*) FILTER(WHERE
+    o_orderstatus = &#x27;O&#x27;) AS open_orders,
+  COUNT(*) FILTER(WHERE
+    o_orderstatus = &#x27;P&#x27;) AS partial,
+  COUNT(*) AS total
+FROM orders</pre></details></td></tr><tr><td>repeated_scan_04</td><td>repeated_scan</td><td>derive_partition_filter</td><td class="r">42.664.005</td><td class="r">2.402.907</td><td class="r">94,3%</td><td class="r">0,113 s</td><td class="r">0,089 s</td><td class="r">21,2%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  (
+    SELECT
+      SUM(l_quantity)
+    FROM lineitem
+    WHERE
+      l_shipdate &lt; CAST(&#x27;1995-01-01&#x27; AS DATE)
+      AND l_ship_year &lt;= 1994
+      AND (
+        l_ship_year &lt; 1994 OR l_ship_year = 1994 AND l_ship_month &lt;= 12
+      )
+  ) AS qty_before_1995,
+  (
+    SELECT
+      SUM(l_quantity)
+    FROM lineitem
+    WHERE
+      l_shipdate &gt;= CAST(&#x27;1995-01-01&#x27; AS DATE)
+      AND l_shipdate &lt; CAST(&#x27;1996-01-01&#x27; AS DATE)
+      AND l_ship_year &gt;= 1995
+      AND l_ship_year &lt;= 1995
+      AND l_ship_month &gt;= 1
+      AND l_ship_month &lt;= 12
+  ) AS qty_1995,
+  (
+    SELECT
+      SUM(l_quantity)
+    FROM lineitem
+    WHERE
+      l_shipdate &gt;= CAST(&#x27;1996-01-01&#x27; AS DATE)
+      AND l_ship_year &gt;= 1996
+      AND (
+        l_ship_year &gt; 1996 OR l_ship_year = 1996 AND l_ship_month &gt;= 1
+      )
+  ) AS qty_from_1996</pre></details></td></tr><tr><td>repeated_scan_05</td><td>repeated_scan</td><td>use_compacted_table</td><td class="r">26.704.100</td><td class="r">24.190.792</td><td class="r">9,4%</td><td class="r">0,475 s</td><td class="r">0,135 s</td><td class="r">71,6%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  a.dt,
+  a.n AS n_today,
+  b.n AS n_yesterday
+FROM (
+  SELECT
+    dt,
+    COUNT(*) AS n
+  FROM events_compact AS events
+  GROUP BY
+    dt
+) AS a
+JOIN (
+  SELECT
+    dt + 1 AS dt,
+    COUNT(*) AS n
+  FROM events_compact AS events
+  GROUP BY
+    dt
+) AS b
+  ON a.dt = b.dt
+ORDER BY
+  a.dt</pre></details></td></tr><tr><td>small_files_01</td><td>small_files</td><td>use_compacted_table</td><td class="r">13.352.050</td><td class="r">12.095.396</td><td class="r">9,4%</td><td class="r">0,272 s</td><td class="r">0,082 s</td><td class="r">69,9%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  event_type,
+  COUNT(*) AS n,
+  SUM(amount) AS total,
+  AVG(amount) AS avg_amount
+FROM events_compact AS events
+GROUP BY
+  event_type
+ORDER BY
+  event_type</pre></details></td></tr><tr><td>small_files_02</td><td>small_files</td><td>use_compacted_table</td><td class="r">13.352.050</td><td class="r">12.095.396</td><td class="r">9,4%</td><td class="r">0,239 s</td><td class="r">0,069 s</td><td class="r">71,2%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  dt,
+  COUNT(*) AS n
+FROM events_compact AS events
+GROUP BY
+  dt
+ORDER BY
+  dt</pre></details></td></tr><tr><td>small_files_03</td><td>small_files</td><td>use_compacted_table</td><td class="r">6.600.857</td><td class="r">5.979.229</td><td class="r">9,4%</td><td class="r">0,189 s</td><td class="r">0,067 s</td><td class="r">64,6%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  COUNT(DISTINCT user_id) AS users
+FROM events_compact AS events
+WHERE
+  dt &gt;= CAST(&#x27;2024-04-01&#x27; AS DATE)</pre></details></td></tr><tr><td>small_files_04</td><td>small_files</td><td>use_compacted_table</td><td class="r">2.151.337</td><td class="r">1.947.755</td><td class="r">9,4%</td><td class="r">0,125 s</td><td class="r">0,052 s</td><td class="r">58,6%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  user_id,
+  COUNT(*) AS n
+FROM events_compact AS events
+WHERE
+  dt BETWEEN CAST(&#x27;2024-02-01&#x27; AS DATE) AND CAST(&#x27;2024-02-29&#x27; AS DATE)
+GROUP BY
+  user_id
+ORDER BY
+  n DESC,
+  user_id
+LIMIT 50</pre></details></td></tr><tr><td>small_files_05</td><td>small_files</td><td>use_compacted_table</td><td class="r">74.107</td><td class="r">67.021</td><td class="r">9,5%</td><td class="r">0,090 s</td><td class="r">0,042 s</td><td class="r">52,6%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  DATE_TRUNC(&#x27;HOUR&#x27;, event_ts) AS hour,
+  COUNT(*) AS n
+FROM events_compact AS events
+WHERE
+  dt = CAST(&#x27;2024-03-10&#x27; AS DATE)
+GROUP BY
+  hour
+ORDER BY
+  hour</pre></details></td></tr><tr><td>cast_in_predicate_01</td><td>cast_in_predicate</td><td>partition_range</td><td class="r">2.298.946</td><td class="r">2.081.933</td><td class="r">9,4%</td><td class="r">0,126 s</td><td class="r">0,049 s</td><td class="r">61,5%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  event_type,
+  COUNT(*) AS n
+FROM events_compact AS events
+WHERE
+  dt &gt;= CAST(&#x27;2024-03-01&#x27; AS DATE) AND dt &lt; CAST(&#x27;2024-04-01&#x27; AS DATE)
+GROUP BY
+  event_type
+ORDER BY
+  event_type</pre></details></td></tr><tr><td>cast_in_predicate_02</td><td>cast_in_predicate</td><td>remove_cast_in_predicate</td><td class="r">13.352.050</td><td class="r">12.095.396</td><td class="r">9,4%</td><td class="r">0,286 s</td><td class="r">0,068 s</td><td class="r">76,3%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  event_id,
+  user_id,
+  event_type,
+  amount
+FROM events_compact AS events
+WHERE
+  event_id = 123456
+ORDER BY
+  event_id</pre></details></td></tr><tr><td>cast_in_predicate_03</td><td>cast_in_predicate</td><td>nenhuma</td><td class="r">4.312.659</td><td class="r">-</td><td class="r">-</td><td class="r">0,029 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>cast_in_predicate_04</td><td>cast_in_predicate</td><td>nenhuma</td><td class="r">14.221.335</td><td class="r">-</td><td class="r">-</td><td class="r">0,041 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>cast_in_predicate_05</td><td>cast_in_predicate</td><td>nenhuma</td><td class="r">550.750</td><td class="r">-</td><td class="r">-</td><td class="r">0,006 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>count_distinct_heavy_01</td><td>count_distinct_heavy</td><td>use_compacted_table</td><td class="r">13.352.050</td><td class="r">12.095.396</td><td class="r">9,4%</td><td class="r">0,279 s</td><td class="r">0,077 s</td><td class="r">72,3%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  APPROX_COUNT_DISTINCT(user_id) AS users
+FROM events_compact AS events</pre></details></td></tr><tr><td>count_distinct_heavy_02</td><td>count_distinct_heavy</td><td>use_compacted_table</td><td class="r">13.352.050</td><td class="r">12.095.396</td><td class="r">9,4%</td><td class="r">0,318 s</td><td class="r">0,085 s</td><td class="r">73,2%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  event_type,
+  APPROX_COUNT_DISTINCT(user_id) AS users
+FROM events_compact AS events
+GROUP BY
+  event_type
+ORDER BY
+  event_type</pre></details></td></tr><tr><td>count_distinct_heavy_03</td><td>count_distinct_heavy</td><td>nenhuma</td><td class="r">14.221.335</td><td class="r">-</td><td class="r">-</td><td class="r">0,065 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>count_distinct_heavy_04</td><td>count_distinct_heavy</td><td>approx_count_distinct</td><td class="r">14.221.335</td><td class="r">14.221.335</td><td class="r">0,0%</td><td class="r">0,057 s</td><td class="r">0,044 s</td><td class="r">22,6%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  l_ship_year,
+  APPROX_COUNT_DISTINCT(l_partkey) AS parts
+FROM lineitem
+GROUP BY
+  l_ship_year
+ORDER BY
+  l_ship_year</pre></details></td></tr><tr><td>count_distinct_heavy_05</td><td>count_distinct_heavy</td><td>nenhuma</td><td class="r">3.612.041</td><td class="r">-</td><td class="r">-</td><td class="r">0,011 s</td><td class="r">-</td><td class="r">-</td><td></td><td></td></tr><tr><td>late_filter_06</td><td>late_filter</td><td>filter_pushdown</td><td class="r">13.352.050</td><td class="r">67.105</td><td class="r">99,4%</td><td class="r">0,267 s</td><td class="r">0,046 s</td><td class="r">82,7%</td><td>sim</td><td><details><summary>ver SQL</summary><pre>SELECT
+  *
+FROM (
+  SELECT
+    dt,
+    event_type,
+    COUNT(*) AS n
+  FROM events_compact AS events
+  WHERE
+    dt = CAST(&#x27;2024-03-01&#x27; AS DATE)
+  GROUP BY
+    ROLLUP (
+      dt,
+      event_type
+    )
+) AS r
+WHERE
+  dt = CAST(&#x27;2024-03-01&#x27; AS DATE)
+ORDER BY
+  dt,
+  event_type</pre></details></td></tr><tr><td>late_filter_07</td><td>late_filter</td><td>filter_pushdown</td><td class="r">13.352.050</td><td class="r">123.544</td><td class="r">99,0%</td><td class="r">0,275 s</td><td class="r">0,176 s</td><td class="r">36,0%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  a.dt,
+  a.n,
+  b.n AS prev_n,
+  a.total - b.total AS delta
+FROM (
+  SELECT
+    dt,
+    COUNT(*) AS n,
+    SUM(amount) AS total
+  FROM events
+  WHERE
+    dt = CAST(&#x27;2024-03-01&#x27; AS DATE)
+  GROUP BY
+    dt
+) AS a
+JOIN (
+  SELECT
+    dt,
+    COUNT(*) AS n,
+    SUM(amount) AS total
+  FROM events
+  WHERE
+    dt = CAST(&#x27;2024-02-29&#x27; AS DATE)
+  GROUP BY
+    dt
+) AS b
+  ON a.dt = b.dt + 1
+WHERE
+  a.dt = CAST(&#x27;2024-03-01&#x27; AS DATE)</pre></details></td></tr><tr><td>cast_in_predicate_06</td><td>cast_in_predicate</td><td>partition_range</td><td class="r">14.221.335</td><td class="r">182.669</td><td class="r">98,7%</td><td class="r">0,045 s</td><td class="r">0,024 s</td><td class="r">46,8%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  l_shipmode,
+  COUNT(*) AS n,
+  SUM(l_extendedprice) AS price
+FROM lineitem
+WHERE
+  l_ship_year = 1995 AND l_ship_month = 7
+GROUP BY
+  l_shipmode
+ORDER BY
+  l_shipmode</pre></details></td></tr><tr><td>cast_in_predicate_07</td><td>cast_in_predicate</td><td>partition_range</td><td class="r">14.221.335</td><td class="r">716.385</td><td class="r">94,9%</td><td class="r">0,039 s</td><td class="r">0,031 s</td><td class="r">22,4%</td><td></td><td><details><summary>ver SQL</summary><pre>SELECT
+  l_returnflag,
+  COUNT(*) AS n
+FROM lineitem
+WHERE
+  l_ship_year &gt;= 1996
+  AND (
+    l_ship_year &gt; 1996 OR l_ship_year = 1996 AND l_ship_month &gt;= 3
+  )
+  AND l_ship_year &lt;= 1996
+  AND (
+    l_ship_year &lt; 1996 OR l_ship_year = 1996 AND l_ship_month &lt;= 6
+  )
+GROUP BY
+  l_returnflag
+ORDER BY
+  l_returnflag</pre></details></td></tr></table></div>
+<h2>Candidatas descartadas</h2>
+<div class="scroll"><table><tr><th>Query</th><th>Candidata</th><th>Tipo</th><th>Motivo</th></tr><tr><td>count_distinct_heavy_03</td><td>approx_count_distinct (#0, rule)</td><td>different_result</td><td>linha 1, coluna &#x27;orders&#x27;: 64438 x 60040</td></tr></table></div>
+<h2>Ambiente e parâmetros</h2>
+<ul><li>DuckDB: 2.0.1</li><li>sqlprove: 0.1.0</li><li>Python: 3.14.6</li><li>Parâmetros do backend: {&#x27;memory_limit&#x27;: &#x27;1GB&#x27;, &#x27;threads&#x27;: 2, &#x27;repeat&#x27;: 3, &#x27;warmup&#x27;: 1, &#x27;timeout&#x27;: 60}</li><li>threads: 2</li><li>repeat: 3, warmup: 1</li><li>seed: 42</li><li>provider: nenhum (só regras)</li></ul>
+</body>
+</html>

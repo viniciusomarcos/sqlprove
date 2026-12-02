@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sqlprove"
+version = "0.1.0"
+description = "SQL optimizer that proves gains by running original and candidate queries on local Parquet data."
+requires-python = ">=3.11"
+dependencies = [
+    "duckdb>=2,<3",
+    "sqlglot",
+    "pyarrow",
+    "typer",
+    "pydantic>=2",
+    "rich",
+    "matplotlib",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+anthropic = ["anthropic"]
+openai = ["openai"]
+bedrock = ["boto3"]
+
+[project.scripts]
+sqlprove = "sqlprove.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sqlprove"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,6 @@
+SELECT user_id, count(*) AS n
+FROM events
+WHERE dt BETWEEN DATE '2024-02-01' AND DATE '2024-02-29'
+GROUP BY user_id
+ORDER BY n DESC, user_id
+LIMIT 50

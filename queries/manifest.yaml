@@ -1,0 +1,511 @@
+queries:
+- id: select_star_01
+  category: select_star
+  problem: SELECT * dentro de CTE e só event_type é usado. DuckDB já poda colunas não usadas, então não
+    se espera ganho.
+  tables:
+  - events
+  expected: 'explicit_projection: ler só event_type'
+  expected_gain: false
+  approximate: false
+- id: select_star_02
+  category: select_star
+  problem: SELECT * em subquery sobre lineitem; só 3 colunas são usadas. DuckDB já poda as colunas.
+  tables:
+  - lineitem
+  expected: 'explicit_projection: ler só l_extendedprice, l_discount, l_shipdate'
+  expected_gain: false
+  approximate: false
+- id: select_star_03
+  category: select_star
+  problem: Duas CTEs com SELECT * antes de um join. DuckDB já poda as colunas das duas.
+  tables:
+  - orders
+  - customer
+  expected: 'explicit_projection: ler só colunas usadas de orders e customer'
+  expected_gain: false
+  approximate: false
+- id: select_star_04
+  category: select_star
+  problem: SELECT * em subquery de um dia de events, usando só user_id. DuckDB já poda as colunas.
+  tables:
+  - events
+  expected: 'explicit_projection: ler só user_id'
+  expected_gain: false
+  approximate: false
+- id: select_star_05
+  category: select_star
+  problem: SELECT * em lineitem e part antes do join. DuckDB já poda as colunas.
+  tables:
+  - lineitem
+  - part
+  expected: 'explicit_projection: ler só p_partkey, p_size, l_partkey, l_quantity'
+  expected_gain: false
+  approximate: false
+- id: no_partition_filter_01
+  category: no_partition_filter
+  problem: Janela de uma semana filtrada só por event_ts. dt é derivado de event_ts, mas o filtro de partição
+    não existe e todos os arquivos são lidos.
+  tables:
+  - events
+  expected: 'derive_partition_filter: adicionar dt entre 2024-03-04 e 2024-03-10, lendo ~7 de 180 partições'
+  expected_gain: true
+  approximate: false
+- id: no_partition_filter_02
+  category: no_partition_filter
+  problem: Trimestre de l_shipdate sem l_ship_year/l_ship_month; lê todas as partições do lineitem.
+  tables:
+  - lineitem
+  expected: 'derive_partition_filter: l_ship_year = 1995 e l_ship_month entre 3 e 5'
+  expected_gain: true
+  approximate: false
+- id: no_partition_filter_03
+  category: no_partition_filter
+  problem: Ano de o_orderdate sem o_order_year; lê as 7 partições de orders.
+  tables:
+  - orders
+  expected: 'derive_partition_filter: o_order_year = 1996'
+  expected_gain: true
+  approximate: false
+- id: no_partition_filter_04
+  category: no_partition_filter
+  problem: Um dia de l_shipdate sem filtro de partição.
+  tables:
+  - lineitem
+  expected: 'derive_partition_filter: l_ship_year = 1996 e l_ship_month = 7'
+  expected_gain: true
+  approximate: false
+- id: no_partition_filter_05
+  category: no_partition_filter
+  problem: Compras de 3 dias filtradas por BETWEEN em event_ts, sem dt.
+  tables:
+  - events
+  expected: 'derive_partition_filter: dt entre 2024-05-01 e 2024-05-03'
+  expected_gain: true
+  approximate: false
+- id: function_on_partition_col_01
+  category: function_on_partition_col
+  problem: month(dt) = 3 impede a poda de partições; ler março inteiro exige intervalo em dt.
+  tables:
+  - events
+  expected: 'partition_range: dt >= DATE ''2024-03-01'' AND dt < DATE ''2024-04-01'''
+  expected_gain: true
+  approximate: false
+- id: function_on_partition_col_02
+  category: function_on_partition_col
+  problem: strftime(dt, '%Y-%m') = '2024-02' lê todas as partições.
+  tables:
+  - events
+  expected: 'partition_range: dt >= DATE ''2024-02-01'' AND dt < DATE ''2024-03-01'''
+  expected_gain: true
+  approximate: false
+- id: function_on_partition_col_03
+  category: function_on_partition_col
+  problem: 'date_trunc(''month'', dt) = abril impede a poda. Sondado: DuckDB já poda date_trunc(''month'',
+    dt) (180 de 1080 arquivos).'
+  tables:
+  - events
+  expected: 'partition_range: dt >= DATE ''2024-04-01'' AND dt < DATE ''2024-05-01'''
+  expected_gain: false
+  approximate: false
+- id: function_on_partition_col_04
+  category: function_on_partition_col
+  problem: Aritmética sobre as colunas de partição (ano*100+mês) impede a poda do lineitem.
+  tables:
+  - lineitem
+  expected: 'partition_range: l_ship_year = 1994 AND l_ship_month BETWEEN 1 AND 6'
+  expected_gain: true
+  approximate: false
+- id: function_on_partition_col_05
+  category: function_on_partition_col
+  problem: Módulo 100 sobre o_order_year (ano com 2 dígitos) impede a poda.
+  tables:
+  - orders
+  expected: 'partition_range: o_order_year BETWEEN 1994 AND 1995'
+  expected_gain: true
+  approximate: false
+- id: late_filter_01
+  category: late_filter
+  problem: 'Filtro por dt aplicado depois do GROUP BY, numa subquery que agrega todas as partições. Sondado:
+    DuckDB já empurra dt por dentro do GROUP BY.'
+  tables:
+  - events
+  expected: 'filter_pushdown: mover dt >= 2024-05-01 AND dt < 2024-05-08 para dentro da subquery'
+  expected_gain: false
+  approximate: false
+- id: late_filter_02
+  category: late_filter
+  problem: 'Filtro por dt depois de uma window function particionada por dt. Sondado: DuckDB já empurra
+    dt por dentro da window particionada por dt.'
+  tables:
+  - events
+  expected: 'filter_pushdown: mover dt = 2024-02-14 para antes da window (a window é particionada por
+    dt)'
+  expected_gain: false
+  approximate: false
+- id: late_filter_03
+  category: late_filter
+  problem: 'Top 10 usuários de um dia: rank() sobre todos os dias e filtro por dt só no fim. Sondado:
+    DuckDB já empurra dt por dentro do rank particionado por dt.'
+  tables:
+  - events
+  expected: 'filter_pushdown: mover dt = 2024-03-01 para dentro da subquery do rank'
+  expected_gain: false
+  approximate: false
+- id: late_filter_04
+  category: late_filter
+  problem: Filtro de orders aplicado depois do join com lineitem. DuckDB já empurra o filtro para o scan.
+  tables:
+  - lineitem
+  - orders
+  expected: 'filter_pushdown: filtro de o_order_year e l_shipmode antes do join'
+  expected_gain: false
+  approximate: false
+- id: late_filter_05
+  category: late_filter
+  problem: Filtro na chave de agrupamento depois do GROUP BY em subquery. DuckDB já empurra filtros de
+    chave de grupo.
+  tables:
+  - lineitem
+  expected: 'filter_pushdown: filtro de l_orderkey dentro da subquery'
+  expected_gain: false
+  approximate: false
+- id: join_order_01
+  category: join_order
+  problem: lineitem (grande) à esquerda de orders e customer. DuckDB escolhe a ordem e o lado de build
+    por estatística.
+  tables:
+  - lineitem
+  - orders
+  - customer
+  expected: 'llm: tabela pequena como build side; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: join_order_02
+  category: join_order
+  problem: events (grande) à esquerda de customer (pequena). DuckDB já escolhe o build side.
+  tables:
+  - events
+  - customer
+  expected: 'llm: customer como build side; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: join_order_03
+  category: join_order
+  problem: Cadeia lineitem, part, supplier, nation. DuckDB reordena por cardinalidade.
+  tables:
+  - lineitem
+  - part
+  - supplier
+  - nation
+  expected: 'llm: começar pelas tabelas filtradas e pequenas; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: join_order_04
+  category: join_order
+  problem: customer, orders, lineitem escritos do menor para o maior com filtro em orders; ordem textual
+    é irrelevante para o DuckDB.
+  tables:
+  - customer
+  - orders
+  - lineitem
+  expected: 'llm: reordenar joins; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: join_order_05
+  category: join_order
+  problem: partsupp, lineitem e part em ordem arbitrária. DuckDB reordena por estatística.
+  tables:
+  - partsupp
+  - lineitem
+  - part
+  expected: 'llm: build side menor; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: redundant_distinct_01
+  category: redundant_distinct
+  problem: SELECT DISTINCT sobre um resultado de GROUP BY, que já é único. Custo de CPU, sem efeito em
+    bytes.
+  tables:
+  - orders
+  expected: 'remove_redundant_distinct: remover DISTINCT sobre GROUP BY'
+  expected_gain: false
+  approximate: false
+- id: redundant_distinct_02
+  category: redundant_distinct
+  problem: DISTINCT sobre colunas que incluem a chave o_orderkey, já única.
+  tables:
+  - orders
+  expected: 'remove_redundant_distinct: remover DISTINCT (chave única)'
+  expected_gain: false
+  approximate: false
+- id: redundant_distinct_03
+  category: redundant_distinct
+  problem: ORDER BY dentro de CTE que só é agregada depois. DuckDB já descarta o ORDER BY.
+  tables:
+  - events
+  expected: 'remove_redundant_order_by: remover ORDER BY da CTE'
+  expected_gain: false
+  approximate: false
+- id: redundant_distinct_04
+  category: redundant_distinct
+  problem: ORDER BY em subquery que só é somada. DuckDB já descarta o ORDER BY.
+  tables:
+  - lineitem
+  expected: 'remove_redundant_order_by: remover ORDER BY da subquery'
+  expected_gain: false
+  approximate: false
+- id: redundant_distinct_05
+  category: redundant_distinct
+  problem: 'DISTINCT duplo: a subquery já é DISTINCT.'
+  tables:
+  - part
+  expected: 'remove_redundant_distinct: remover o DISTINCT externo'
+  expected_gain: false
+  approximate: false
+- id: correlated_subquery_01
+  category: correlated_subquery
+  problem: Subquery escalar correlacionada por cliente (preço acima da média do cliente). DuckDB descorrelaciona.
+  tables:
+  - orders
+  expected: 'decorrelate_subquery: join com média por cliente; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: correlated_subquery_02
+  category: correlated_subquery
+  problem: Eventos acima da média do próprio usuário no dia. DuckDB descorrelaciona.
+  tables:
+  - events
+  expected: 'decorrelate_subquery: join com média por usuário; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: correlated_subquery_03
+  category: correlated_subquery
+  problem: EXISTS correlacionado. DuckDB já usa semi join.
+  tables:
+  - customer
+  - orders
+  expected: 'decorrelate_subquery: semi join; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: correlated_subquery_04
+  category: correlated_subquery
+  problem: 'Estilo TPC-H Q17: quantidade abaixo de 20% da média do mesmo part. DuckDB descorrelaciona.'
+  tables:
+  - lineitem
+  - part
+  expected: 'decorrelate_subquery: join com média por part; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: correlated_subquery_05
+  category: correlated_subquery
+  problem: Subquery escalar na lista de SELECT contando pedidos por cliente. DuckDB descorrelaciona.
+  tables:
+  - customer
+  - orders
+  expected: 'decorrelate_subquery: LEFT JOIN com contagem agrupada; DuckDB já faz isso'
+  expected_gain: false
+  approximate: false
+- id: repeated_scan_01
+  category: repeated_scan
+  problem: Quatro subqueries escalares sobre events, cada uma com seu scan.
+  tables:
+  - events
+  expected: 'consolidate_scans: uma agregação condicional (FILTER) em um único scan'
+  expected_gain: true
+  approximate: false
+- id: repeated_scan_02
+  category: repeated_scan
+  problem: UNION ALL de três agregações sobre lineitem, uma por modo de envio.
+  tables:
+  - lineitem
+  expected: 'consolidate_scans: um GROUP BY l_shipmode em um único scan'
+  expected_gain: true
+  approximate: false
+- id: repeated_scan_03
+  category: repeated_scan
+  problem: Quatro contagens de orders por status em subqueries separadas.
+  tables:
+  - orders
+  expected: 'consolidate_scans: uma agregação condicional em um único scan'
+  expected_gain: true
+  approximate: false
+- id: repeated_scan_04
+  category: repeated_scan
+  problem: Três somas de lineitem por faixa de l_shipdate em subqueries separadas.
+  tables:
+  - lineitem
+  expected: 'consolidate_scans: SUM(...) FILTER em um único scan'
+  expected_gain: true
+  approximate: false
+- id: repeated_scan_05
+  category: repeated_scan
+  problem: Comparação dia a dia com dois scans de events (auto-join de agregações em vez de LAG).
+  tables:
+  - events
+  expected: 'consolidate_scans: um scan com a window function lag()'
+  expected_gain: true
+  approximate: false
+- id: small_files_01
+  category: small_files
+  problem: Agregação sobre toda a events, 1080 arquivos pequenos.
+  tables:
+  - events
+  expected: 'use_compacted_table: events_compact (180 arquivos em vez de 1080)'
+  expected_gain: true
+  approximate: false
+- id: small_files_02
+  category: small_files
+  problem: Contagem por dia lendo todos os arquivos pequenos.
+  tables:
+  - events
+  expected: 'use_compacted_table: events_compact'
+  expected_gain: true
+  approximate: false
+- id: small_files_03
+  category: small_files
+  problem: Usuários distintos de abril em diante, vários arquivos pequenos por dia.
+  tables:
+  - events
+  expected: 'use_compacted_table: events_compact'
+  expected_gain: true
+  approximate: false
+- id: small_files_04
+  category: small_files
+  problem: Top 50 usuários de fevereiro; cada partição tem 6 arquivos.
+  tables:
+  - events
+  expected: 'use_compacted_table: events_compact (1 arquivo por dt)'
+  expected_gain: true
+  approximate: false
+- id: small_files_05
+  category: small_files
+  problem: Perfil por hora de um único dia, lendo 6 arquivos onde 1 bastaria.
+  tables:
+  - events
+  expected: 'use_compacted_table: events_compact'
+  expected_gain: true
+  approximate: false
+- id: cast_in_predicate_01
+  category: cast_in_predicate
+  problem: 'CAST(dt AS VARCHAR) LIKE ''2024-03%'' sobre coluna de partição. Sondado: DuckDB já poda CAST(dt
+    AS VARCHAR) LIKE (186 de 1080 arquivos).'
+  tables:
+  - events
+  expected: 'remove_cast_in_predicate: dt >= DATE ''2024-03-01'' AND dt < DATE ''2024-04-01'''
+  expected_gain: false
+  approximate: false
+- id: cast_in_predicate_02
+  category: cast_in_predicate
+  problem: CAST em coluna de dados (event_id) impede o uso das estatísticas min/max do Parquet; não muda
+    arquivos lidos.
+  tables:
+  - events
+  expected: 'remove_cast_in_predicate: event_id = 123456'
+  expected_gain: false
+  approximate: false
+- id: cast_in_predicate_03
+  category: cast_in_predicate
+  problem: 'CAST do ano de partição para texto no IN. Sondado: DuckDB já poda CAST(l_ship_year AS VARCHAR)
+    IN (...).'
+  tables:
+  - lineitem
+  expected: 'remove_cast_in_predicate: l_ship_year IN (1995, 1996)'
+  expected_gain: false
+  approximate: false
+- id: cast_in_predicate_04
+  category: cast_in_predicate
+  problem: Comparação de l_shipdate como texto; coluna de dados, os mesmos arquivos são lidos.
+  tables:
+  - lineitem
+  expected: 'remove_cast_in_predicate: l_shipdate >= DATE ''1996-06-01'' AND l_shipdate < DATE ''1996-07-01'''
+  expected_gain: false
+  approximate: false
+- id: cast_in_predicate_05
+  category: cast_in_predicate
+  problem: 'CAST do ano de partição de orders para texto. Sondado: DuckDB já poda CAST(o_order_year AS
+    VARCHAR) = ''...''.'
+  tables:
+  - orders
+  expected: 'remove_cast_in_predicate: o_order_year = 1995'
+  expected_gain: false
+  approximate: false
+- id: count_distinct_heavy_01
+  category: count_distinct_heavy
+  problem: COUNT(DISTINCT user_id) sobre toda a events; aproximação serve para um painel.
+  tables:
+  - events
+  expected: 'approx_count_distinct: HLL em vez de conjunto exato; ganho de tempo, não de bytes'
+  expected_gain: true
+  approximate: true
+  tolerance: 0.05
+- id: count_distinct_heavy_02
+  category: count_distinct_heavy
+  problem: COUNT(DISTINCT user_id) por tipo de evento.
+  tables:
+  - events
+  expected: 'approx_count_distinct: HLL por grupo'
+  expected_gain: true
+  approximate: true
+  tolerance: 0.05
+- id: count_distinct_heavy_03
+  category: count_distinct_heavy
+  problem: COUNT(DISTINCT l_orderkey) por l_returnflag.
+  tables:
+  - lineitem
+  expected: 'approx_count_distinct: HLL por grupo'
+  expected_gain: true
+  approximate: true
+  tolerance: 0.05
+- id: count_distinct_heavy_04
+  category: count_distinct_heavy
+  problem: COUNT(DISTINCT l_partkey) por ano de envio.
+  tables:
+  - lineitem
+  expected: 'approx_count_distinct: HLL por grupo'
+  expected_gain: true
+  approximate: true
+  tolerance: 0.05
+- id: count_distinct_heavy_05
+  category: count_distinct_heavy
+  problem: COUNT(DISTINCT o_custkey) por ano de pedido.
+  tables:
+  - orders
+  expected: 'approx_count_distinct: HLL por grupo'
+  expected_gain: true
+  approximate: true
+  tolerance: 0.05
+- id: late_filter_06
+  category: late_filter
+  problem: Filtro por dt depois de GROUP BY ROLLUP; DuckDB não empurra o filtro por dentro do rollup e
+    lê todas as partições.
+  tables:
+  - events
+  expected: 'filter_pushdown: mover dt = 2024-03-01 para antes do rollup'
+  expected_gain: true
+  approximate: false
+- id: late_filter_07
+  category: late_filter
+  problem: CTE agregada usada duas vezes (dia e dia anterior); DuckDB materializa a CTE e não empurra
+    o filtro de dt para dentro.
+  tables:
+  - events
+  expected: 'filter_pushdown: dt entre 2024-02-29 e 2024-03-01 dentro da CTE'
+  expected_gain: true
+  approximate: false
+- id: cast_in_predicate_06
+  category: cast_in_predicate
+  problem: Ano e mês de partição concatenados como texto; o DuckDB não consegue podar partições.
+  tables:
+  - lineitem
+  expected: 'remove_cast_in_predicate: l_ship_year = 1995 AND l_ship_month = 7'
+  expected_gain: true
+  approximate: false
+- id: cast_in_predicate_07
+  category: cast_in_predicate
+  problem: Faixa de ano-mês de partição comparada como texto concatenado.
+  tables:
+  - lineitem
+  expected: 'remove_cast_in_predicate: l_ship_year = 1996 AND l_ship_month BETWEEN 3 AND 6'
+  expected_gain: true
+  approximate: false
