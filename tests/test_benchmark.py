@@ -23,6 +23,8 @@ from sqlprove.metrics import Improvement, PlanStats, RunResult
 
 COUNT_BY_TYPE = "SELECT event_type, count(*) AS c FROM events GROUP BY event_type"
 DAY_COUNT = "SELECT count(*) AS c FROM events WHERE dt = DATE '2024-01-05'"
+# Slow on any machine (10^10 row pairs); a plain range() ends in <1 s on fast runners.
+SLOW_SQL = "SELECT count(*) AS c FROM range(100000) a(x), range(100000) b(y) WHERE (x + y) % 7 = 3"
 
 
 # ---- select_best (pure) -----------------------------------------------------------------
@@ -93,7 +95,7 @@ def test_evaluate_sql_discards_different_result_and_timeout(backend: DuckDBBacke
     prov = FakeProvider(
         [
             "SELECT event_type, count(*) + 1 AS c FROM events GROUP BY event_type",
-            "SELECT count(*) AS c FROM range(10000000000)",
+            SLOW_SQL,
         ]
     )
     r = evaluate_sql(backend, COUNT_BY_TYPE, query_id="q", timeout_s=1, provider=prov)
@@ -101,7 +103,7 @@ def test_evaluate_sql_discards_different_result_and_timeout(backend: DuckDBBacke
     wrong = by_sql["SELECT event_type, count(*) + 1 AS c FROM events GROUP BY event_type"]
     assert not wrong.valid and wrong.equivalence_kind == "different_result"
     assert wrong.improvement is None and not wrong.improved
-    slow = by_sql["SELECT count(*) AS c FROM range(10000000000)"]
+    slow = by_sql[SLOW_SQL]
     assert not slow.valid and slow.equivalence_kind == "timeout"
     assert slow.metrics is not None and slow.metrics.timed_out
     chosen = r.candidates[r.best_index] if r.best_index is not None else None
@@ -136,7 +138,7 @@ def test_evaluate_sql_failed_original(backend: DuckDBBackend) -> None:
     r = evaluate_sql(backend, "SELECT * FROM missing_table", query_id="q", timeout_s=5)
     assert not r.original.ok and r.original.error
     assert r.candidates == [] and r.best_index is None and not r.improved
-    r = evaluate_sql(backend, "SELECT count(*) FROM range(10000000000)", query_id="q", timeout_s=1)
+    r = evaluate_sql(backend, SLOW_SQL, query_id="q", timeout_s=1)
     assert r.original.timed_out and r.candidates == []
 
 

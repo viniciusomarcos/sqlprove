@@ -15,6 +15,8 @@ runner = CliRunner()
 
 COUNT_BY_TYPE = "SELECT event_type, count(*) AS c FROM events GROUP BY event_type"
 DAY_COUNT = "SELECT count(*) AS c FROM events WHERE dt = DATE '2024-01-05'"
+# Slow on any machine (10^10 row pairs); a plain range() ends in <1 s on fast runners.
+SLOW_SQL = "SELECT count(*) AS c FROM range(100000) a(x), range(100000) b(y) WHERE (x + y) % 7 = 3"
 
 
 @pytest.fixture(autouse=True)
@@ -214,7 +216,7 @@ def test_candidate_timeout_is_discarded_not_recommended(mini_data: Path) -> None
     from sqlprove.report import format_query_result
 
     slow = Candidate(
-        sql="SELECT count(*) AS c FROM range(10000000000)",
+        sql=SLOW_SQL,
         strategy="partition_range",
         source="rule",
         rationale="lento",
@@ -229,4 +231,4 @@ def test_candidate_timeout_is_discarded_not_recommended(mini_data: Path) -> None
     assert qr.best_index is None
     md = format_query_result(qr)
     assert "nenhuma candidata válida" in md
-    assert "range(10000000000)" not in md
+    assert "range(100000) a(x)" not in md
